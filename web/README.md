@@ -42,3 +42,16 @@ Once licensed, load the real files with `next/font/local` and point the `--font-
 - Work projects use Figma's sample clients and one shared image; only SAFF has a real case study.
 - Forms (`StartProject`, `ContactForm`, FAQ) show a thank-you message but don't send anywhere yet.
 - The showreel button has no video yet.
+
+## Immersive layer (Active Theory-inspired)
+
+- `src/components/three/Scene.tsx` — one persistent dark WebGL scene behind every page (three.js + React Three Fiber +
+  postprocessing bloom/chromatic aberration): glossy extruded mars&co logo in an iridescent ring, figure-eight cable,
+  glowing particles, and the home page's vertical work "spine" with project cards. Pages steer it with
+  `data-scene="hero" | "statement" | "spine"` attributes.
+- `src/components/sections/HomeScene.tsx` — home intro, statement, sticky work-spine HUD and outro (home is 3D only).
+- `src/components/Overlays.tsx` — Work and Contact open as glass overlays from the nav pill (full pages still exist).
+- `src/components/three/sceneStore.ts` — shared state between the scene, nav and overlays.
+- `src/components/RouteTransition.tsx` — first-load counter, page wipe on navigation, film grain.
+- `src/components/Nav.tsx` — logo + small links, ambient sound toggle (off by default), WORK — CONTACT pill.
+- `src/app/immersive.css` — overrides that let pages float over the scene (loaded last).

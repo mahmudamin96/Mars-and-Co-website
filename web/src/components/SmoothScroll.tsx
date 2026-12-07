@@ -12,6 +12,15 @@ export function scrollToTop() {
   else window.scrollTo(0, 0);
 }
 
+/** Freeze page scrolling while an overlay is open. */
+export function lockScroll(lock: boolean) {
+  if (lenis) {
+    if (lock) lenis.stop();
+    else lenis.start();
+  }
+  document.documentElement.style.overflow = lock ? "hidden" : "";
+}
+
 export default function SmoothScroll() {
   const pathname = usePathname();
 

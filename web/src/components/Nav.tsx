@@ -2,27 +2,59 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { nav, site } from "@/lib/content";
+import { openOverlay } from "./three/sceneStore";
 
-const DARK_ROUTES = ["/services", "/contact"];
+/** Generated ambient pad (no audio files): two detuned sines through a soft low-pass. Off by default. */
+function useAmbient() {
+  const ctx = useRef<AudioContext | null>(null);
+  const gain = useRef<GainNode | null>(null);
+  const [on, setOn] = useState(false);
+  const toggle = () => {
+    if (!ctx.current) {
+      const ac = new AudioContext();
+      const g = ac.createGain();
+      g.gain.value = 0;
+      const lp = ac.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 520;
+      [110, 164.8, 220.6].forEach((f, i) => {
+        const o = ac.createOscillator();
+        o.type = i === 1 ? "triangle" : "sine";
+        o.frequency.value = f;
+        o.detune.value = i * 6 - 6;
+        o.connect(lp);
+        o.start();
+      });
+      lp.connect(g).connect(ac.destination);
+      ctx.current = ac;
+      gain.current = g;
+    }
+    const ac = ctx.current!;
+    const g = gain.current!;
+    const next = !on;
+    if (next) void ac.resume();
+    g.gain.cancelScheduledValues(ac.currentTime);
+    g.gain.linearRampToValueAtTime(next ? 0.035 : 0, ac.currentTime + 1.2);
+    setOn(next);
+  };
+  return { on, toggle };
+}
 
 export default function Nav() {
   const pathname = usePathname();
   const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const dark = DARK_ROUTES.some((r) => pathname.startsWith(r));
+  const sound = useAmbient();
 
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 20);
-      setHidden(y > 200 && y > last);
+      setHidden(y > 300 && y > last);
       last = y;
     };
-    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -40,28 +72,59 @@ export default function Nav() {
 
   return (
     <>
-      <header className={`nav ${dark ? "nav--dark" : ""} ${scrolled ? "nav--scrolled" : ""} ${hidden && !open ? "nav--hidden" : ""}`}>
-        <div className="nav-inner">
-          <nav className="nav-links" aria-label="Main">
-            {nav.map((n) => (
-              <Link key={n.href} href={n.href} className={`nav-link ${pathname.startsWith(n.href) ? "is-active" : ""}`}>
-                <span data-text={n.label}>{n.label}</span>
-              </Link>
-            ))}
-          </nav>
+      <header className={`nav ${hidden && !open ? "nav--hidden" : ""}`}>
+        <div className="nav-left">
           <Link href="/" className="nav-logo" aria-label="Mars & Co home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={site.logo} alt="mars&co" width={215} height={40} />
           </Link>
-          <Link href="/contact" className="nav-cta">
-            <span className="nav-dot" />
-            <span data-text="Start a Project">Start a Project</span>
-          </Link>
-          <button className={`nav-burger ${open ? "is-open" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu">
-            <span />
-            <span />
+          <nav className="nav-small" aria-label="Pages">
+            {nav
+              .filter((n) => n.href !== "/work")
+              .map((n) => (
+                <Link key={n.href} href={n.href} className={`tech ${pathname.startsWith(n.href) ? "is-active" : ""}`}>
+                  {n.label}
+                </Link>
+              ))}
+          </nav>
+          <button className={`nav-sound ${sound.on ? "is-on" : ""}`} onClick={sound.toggle} aria-pressed={sound.on} aria-label="Toggle ambient sound">
+            <i />
+            <i />
+            <i />
+            <i />
+            <span className="tech">{sound.on ? "Sound on" : "Sound off"}</span>
           </button>
         </div>
+
+        {/* Active Theory-style glowing pill: WORK ——— CONTACT open overlays over the scene */}
+        <div className="nav-pill">
+          <Link
+            href="/work"
+            className={`nav-link tech ${pathname.startsWith("/work") ? "is-active" : ""}`}
+            onClick={(e) => {
+              e.preventDefault();
+              openOverlay("work");
+            }}
+          >
+            <span data-text="Work">Work</span>
+          </Link>
+          <span className="nav-rule" aria-hidden />
+          <Link
+            href="/contact"
+            className={`nav-link tech ${pathname.startsWith("/contact") ? "is-active" : ""}`}
+            onClick={(e) => {
+              e.preventDefault();
+              openOverlay("contact");
+            }}
+          >
+            <span data-text="Contact">Contact</span>
+          </Link>
+        </div>
+
+        <button className={`nav-burger ${open ? "is-open" : ""}`} onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu">
+          <span />
+          <span />
+        </button>
       </header>
 
       <div className={`menu ${open ? "is-open" : ""}`} aria-hidden={!open}>

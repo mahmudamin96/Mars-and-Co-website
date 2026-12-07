@@ -43,6 +43,28 @@ export function useGsap<T extends HTMLElement>(fn: (el: T) => void, deps: unknow
 
 type Base = { children: ReactNode; className?: string; style?: CSSProperties; as?: ElementType };
 
+/** Renders any HTML tag by name. Keeps typing simple now that React Three Fiber adds 3D elements to JSX. */
+function El({
+  tag,
+  elRef,
+  children,
+  className,
+  style,
+}: {
+  tag: ElementType;
+  elRef: React.Ref<HTMLElement>;
+  children: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+}) {
+  const T = tag as unknown as "div";
+  return (
+    <T ref={elRef as React.Ref<HTMLDivElement>} className={className} style={style}>
+      {children}
+    </T>
+  );
+}
+
 /** Fade + rise children into view (staggered if `stagger`). */
 export function Reveal({ children, className, style, as: Tag = "div", stagger = 0, y = 40, delay = 0 }: Base & { stagger?: number; y?: number; delay?: number }) {
   const ref = useGsap<HTMLElement>((el) => {
@@ -58,9 +80,9 @@ export function Reveal({ children, className, style, as: Tag = "div", stagger = 
     });
   });
   return (
-    <Tag ref={ref} className={className} style={style}>
+    <El tag={Tag} elRef={ref} className={className} style={style}>
       {children}
-    </Tag>
+    </El>
   );
 }
 
@@ -83,9 +105,9 @@ export function SplitLines({ children, className, style, as: Tag = "h2", immedia
     });
   });
   return (
-    <Tag ref={ref} className={className} style={style}>
+    <El tag={Tag} elRef={ref} className={className} style={style}>
       {children}
-    </Tag>
+    </El>
   );
 }
 
@@ -105,9 +127,9 @@ export function ScrubText({ children, className, style, as: Tag = "p", from = "#
     );
   });
   return (
-    <Tag ref={ref} className={className} style={style}>
+    <El tag={Tag} elRef={ref} className={className} style={style}>
       {children}
-    </Tag>
+    </El>
   );
 }
 

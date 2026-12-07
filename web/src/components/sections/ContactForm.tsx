@@ -4,7 +4,7 @@ import { useState } from "react";
 import { budgets, sectors, site } from "@/lib/content";
 import { Reveal } from "../motion";
 
-export default function ContactForm() {
+export default function ContactForm({ message = "" }: { message?: string }) {
   const [sent, setSent] = useState(false);
 
   if (sent)
@@ -64,7 +64,7 @@ export default function ContactForm() {
         </div>
         <div className="field">
           <label htmlFor="c-msg">Message</label>
-          <textarea id="c-msg" className="input" placeholder="Type your message" />
+          <textarea id="c-msg" className="input" placeholder="Type your message" defaultValue={message} />
         </div>
         <div className="field">
           <label htmlFor="c-pizza">Why do round pizzas come in square boxes?</label>

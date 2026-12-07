@@ -4,6 +4,7 @@ import ServiceExplorer from "@/components/sections/ServiceExplorer";
 import { BigHeading } from "@/components/sections/Blocks";
 import Ribbon from "@/components/sections/Ribbon";
 import StartProject from "@/components/sections/StartProject";
+import Industries from "@/components/sections/Industries";
 import { Reveal } from "@/components/motion";
 import { clientLogos } from "@/lib/content";
 
@@ -50,6 +51,8 @@ export default function ServicesPage() {
           </Reveal>
         </div>
       </section>
+
+      <Industries />
 
       <section className="section brands">
         <div className="wrap">

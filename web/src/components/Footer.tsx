@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { aiIcons, site, socials } from "@/lib/content";
 import { gsap, useGsap } from "./motion";
 import { Button } from "./ui";
@@ -14,6 +15,7 @@ const links = [
 ];
 
 export default function Footer() {
+  const pathname = usePathname();
   const ref = useGsap<HTMLElement>((el) => {
     // footer content rises out from under the page; giant logo letters bounce up
     gsap.from(el.querySelector(".footer-inner"), {
@@ -29,6 +31,9 @@ export default function Footer() {
       scrollTrigger: { trigger: el.querySelector(".footer-logo"), start: "top 98%", once: true },
     });
   });
+
+  // the home page ends with its own immersive outro instead of the footer
+  if (pathname === "/") return null;
 
   return (
     <footer ref={ref} className="footer">

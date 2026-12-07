@@ -1,33 +1,14 @@
-import Hero from "@/components/sections/Hero";
-import Ribbon from "@/components/sections/Ribbon";
-import Reel from "@/components/sections/Reel";
-import { AboutIntro, LogoStrip, Stats } from "@/components/sections/Blocks";
-import ServicesBlock from "@/components/sections/ServicesBlock";
-import Industries from "@/components/sections/Industries";
-import Market from "@/components/sections/Market";
-import Testimonials from "@/components/sections/Testimonials";
-import Curious from "@/components/sections/Curious";
-import Insights from "@/components/sections/Insights";
-import StartProject from "@/components/sections/StartProject";
+import { HomeIntro, HomeOutro, Statement, WorkSpineSection } from "@/components/sections/HomeScene";
 
+// The home page is only the immersive experience (Active Theory-style).
+// About, stats, testimonials, industries etc. live on the About, Services and Work pages.
 export default function Home() {
   return (
     <>
-      <Hero />
-      <div className="ribbon-zone">
-        <Ribbon />
-      </div>
-      <Reel />
-      <AboutIntro />
-      <LogoStrip />
-      <Stats />
-      <ServicesBlock />
-      <Industries />
-      <Market />
-      <Testimonials />
-      <Curious />
-      <Insights />
-      <StartProject />
+      <HomeIntro />
+      <Statement />
+      <WorkSpineSection />
+      <HomeOutro />
     </>
   );
 }

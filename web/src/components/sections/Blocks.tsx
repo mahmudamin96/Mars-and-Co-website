@@ -14,7 +14,7 @@ export function AboutIntro() {
           About Us
         </Reveal>
         <div className="about-intro-statement">
-          <ScrubText className="serif statement" from="#d9dade" to="#181818">
+          <ScrubText className="serif statement" from="#3a3b40" to="#ece8e3">
             We Help Ambitious Brands Grow Through Thoughtful Strategy, Powerful Storytelling, And Stunning Visuals That Captivate Users
             And Create Lasting Impact.
           </ScrubText>

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { about } from "@/lib/content";
 import PageHero from "@/components/sections/PageHero";
-import { BigHeading, LogoStrip } from "@/components/sections/Blocks";
+import { BigHeading, LogoStrip, Stats } from "@/components/sections/Blocks";
+import Testimonials from "@/components/sections/Testimonials";
+import Insights from "@/components/sections/Insights";
 import { Marquee, Parallax, Reveal, ScrubText } from "@/components/motion";
 import { Button, Img } from "@/components/ui";
 import Team from "@/components/sections/Team";
@@ -29,7 +31,7 @@ export default function AboutPage() {
           <Reveal as="p" className="eyebrow">
             About Us
           </Reveal>
-          <ScrubText as="h2" className="serif statement" from="#d9dade" to="#181818">
+          <ScrubText as="h2" className="serif statement" from="#3a3b40" to="#ece8e3">
             Crafting Brands That People Remember And Businesses Grow With Since 2025.
           </ScrubText>
           <Reveal as="p" className="lead">
@@ -80,7 +82,11 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <Stats />
+
       <Team />
+
+      <Testimonials />
 
       <section className="section culture">
         <div className="wrap">
@@ -153,6 +159,7 @@ export default function AboutPage() {
       </section>
 
       <LogoStrip />
+      <Insights />
     </>
   );
 }
