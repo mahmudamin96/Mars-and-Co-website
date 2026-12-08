@@ -164,21 +164,13 @@ body {
   color: var(--ink);
 }
 .nav .nav-link span {
-  position: relative;
   display: inline-block;
-  overflow: hidden;
   line-height: 1.15;
-  transition: transform 0.45s var(--ease);
+  transition: color 0.3s var(--ease);
 }
-.nav .nav-link span::after {
-  content: attr(data-text);
-  position: absolute;
-  left: 0;
-  top: 100%;
+.nav .nav-link:hover span,
+.nav .nav-link:focus-visible span {
   color: var(--red);
-}
-.nav .nav-link:hover span {
-  transform: translateY(-100%);
 }
 .nav .nav-link.is-active {
   color: var(--red);
@@ -1008,4 +1000,127 @@ section.statement[data-scene] {
   .page-hero .sticker {
     display: none;
   }
+}
+
+/* ---------- custom cursor ---------- */
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 120;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  will-change: transform;
+}
+.cursor.is-live {
+  opacity: 1;
+}
+.cursor-ring {
+  position: absolute;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 232, 227, 0.45);
+  transition: transform 0.35s var(--ease), background 0.3s, border-color 0.3s;
+}
+.cursor.is-hover .cursor-ring {
+  transform: scale(1.45);
+  border-color: var(--red);
+}
+.cursor.is-down .cursor-ring {
+  transform: scale(0.8);
+}
+.cursor.has-label .cursor-ring,
+.cursor.has-dom-label .cursor-ring {
+  transform: scale(2.3);
+  background: var(--red);
+  border-color: var(--red);
+  box-shadow: 0 0 40px -4px rgba(203, 66, 60, 0.8);
+}
+.cursor-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.35s var(--ease);
+}
+.cursor.has-label .cursor-label,
+.cursor.has-dom-label .cursor-label {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+@media (pointer: coarse) {
+  .cursor {
+    display: none;
+  }
+}
+
+/* ---------- footer (dark glass, replaces the solid red block) ---------- */
+.footer {
+  background: linear-gradient(180deg, rgba(7, 8, 10, 0) 0%, rgba(7, 8, 10, 0.78) 18%, rgba(7, 8, 10, 0.92) 100%);
+  color: var(--ink);
+  border-top: 1px solid var(--glass-line);
+}
+.footer-intro p {
+  font-family: var(--tech);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.footer-h {
+  font-family: var(--tech);
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.footer-cols a {
+  color: var(--ink);
+  transition: color 0.3s var(--ease), background-size 0.45s var(--ease);
+}
+.footer-cols a:hover {
+  color: var(--red);
+}
+.footer-logo {
+  overflow: hidden;
+}
+.footer-logo img {
+  display: block;
+  /* white wordmark fading out toward the bottom edge */
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 30%, transparent 100%);
+}
+.footer-bar {
+  margin-top: 0;
+  background: transparent;
+  border-top: 1px solid var(--glass-line);
+  color: var(--text);
+  font-family: var(--tech);
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.footer-deck:hover,
+.footer-ai span {
+  color: var(--ink);
+}
+.footer-ai-icon img {
+  filter: grayscale(1) brightness(1.6);
+  opacity: 0.75;
+  transition: filter 0.3s, opacity 0.3s;
+}
+.footer-ai-icon:hover img {
+  filter: none;
+  opacity: 1;
 }

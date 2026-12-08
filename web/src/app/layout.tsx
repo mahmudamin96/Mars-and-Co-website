@@ -6,6 +6,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import SceneMount from "@/components/three/SceneMount";
 import RouteTransition from "@/components/RouteTransition";
 import Overlays from "@/components/Overlays";
+import Cursor from "@/components/Cursor";
 import "./globals.css";
 import "./layout.css";
 import "./sections.css";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <RouteTransition />
         <Nav />
         <Overlays />
+        <Cursor />
         <main className="main">{children}</main>
         <Footer />
       </body>

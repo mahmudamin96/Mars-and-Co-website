@@ -7,10 +7,10 @@
  *  - Glowing particles, colour glows, bloom, chromatic aberration and vignette
  * Pages steer the camera only through data-scene attributes; nothing else needs to know about WebGL.
  */
-import { Suspense, useEffect, useMemo, useRef } from "react";
-import { usePathname } from "next/navigation";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
-import { Environment, Image, Lightformer } from "@react-three/drei";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
+import { Environment, Image, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { BlendFunction } from "postprocessing";
 import * as THREE from "three";
@@ -216,8 +216,12 @@ function Spine({ length }: { length: number }) {
     }
     m.instanceMatrix.needsUpdate = true;
   }, [count, length]);
-  useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 0.08;
+  // scroll drives the twist: two full turns from the first project to the last, plus a slow idle drift
+  useFrame((state, dt) => {
+    const m = ref.current;
+    if (!m) return;
+    const { p } = sectionProgress('[data-scene="spine"]');
+    m.rotation.y = damp(m.rotation.y, p * Math.PI * 4 + state.clock.elapsedTime * 0.04, 4, dt);
   });
   return (
     <instancedMesh ref={ref} args={[geo, undefined, count]}>
@@ -237,7 +241,11 @@ function Spine({ length }: { length: number }) {
 
 const CARD_TINTS = ["#cb423c", "#d7c2a3", "#4fa3a5", "#8f7bd6", "#e08a4c", "#9bb6c9", "#c75a7a", "#7fbf8f"];
 
-function WorkSpine() {
+/** A pointer event that landed on real DOM UI (link, button, field) belongs to the DOM, not the 3D card behind it. */
+const hitsDomUi = (e: ThreeEvent<PointerEvent | MouseEvent>) =>
+  !!(e.nativeEvent.target as HTMLElement | null)?.closest?.("a, button, input, textarea, select, label, [role=dialog]");
+
+function WorkSpine({ go }: { go: (href: string) => void }) {
   const world = useRef<THREE.Group>(null);
   const cards = useRef<THREE.Group[]>([]);
   const items = work.slice(0, 8);
@@ -245,6 +253,21 @@ function WorkSpine() {
   const last = useRef(-1);
   const { size } = useThree();
   const mobile = size.width < 768;
+  const hovered = useRef<string | null>(null);
+
+  // clicks land on the page layer above the canvas, so open the hovered card from a DOM listener
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const slug = hovered.current;
+      const t = e.target as HTMLElement | null;
+      if (!slug || sceneStore.get().overlay || t?.closest("a, button, input, textarea, select, label, [role=dialog]")) return;
+      hovered.current = null;
+      sceneStore.set({ cursor: "" });
+      go(`/work/${slug}`);
+    };
+    window.addEventListener("click", onClick);
+    return () => window.removeEventListener("click", onClick);
+  }, [go]);
 
   useFrame((state, dt) => {
     const w = world.current;
@@ -290,6 +313,16 @@ function WorkSpine() {
             if (el) cards.current[i] = el;
           }}
           position={[(i % 2 ? 1 : -1) * 3.1, -i * SPACING, -0.6]}
+          onPointerOver={(e) => {
+            if (hitsDomUi(e)) return;
+            e.stopPropagation();
+            hovered.current = w.slug;
+            sceneStore.set({ cursor: "View" });
+          }}
+          onPointerOut={() => {
+            if (hovered.current === w.slug) hovered.current = null;
+            sceneStore.set({ cursor: "" });
+          }}
         >
           <mesh position={[0, 0, -0.03]}>
             <planeGeometry args={[3.25, 2.25]} />
@@ -340,6 +373,10 @@ function Rig({ home, path }: { home: boolean; path: string }) {
       y = (mobile ? 1.8 : 0.35) - docP * 0.6;
       s = mobile ? 0.36 : 0.62;
     }
+    // lift the logo up and out of the way as the footer scrolls in, so it never sits behind footer text
+    const foot = home ? 0 : sectionProgress(".footer").enter;
+    y += foot * 4.5;
+    s *= 1 - foot * 0.35;
 
     g.position.x = damp(g.position.x, x, 3, dt);
     g.position.y = damp(g.position.y, y + Math.sin(t * 0.8) * 0.06, 3, dt);
@@ -365,6 +402,7 @@ function Rig({ home, path }: { home: boolean; path: string }) {
     <group ref={logoGroup}>
       <Suspense fallback={null}>
         <Logo3D />
+        <Ready />
       </Suspense>
       <mesh>
         <torusGeometry args={[1.45, 0.075, 48, 180]} />
@@ -384,8 +422,13 @@ function Ready() {
   return null;
 }
 
+const CA_OFFSET = new THREE.Vector2(0.0009, 0.0006);
+
 export default function Scene() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [dpr, setDpr] = useState(1.5);
+  const go = useCallback((href: string) => router.push(href), [router]);
   const home = pathname === "/";
   const lowPower = typeof navigator !== "undefined" && (navigator.hardwareConcurrency ?? 8) <= 4;
   const small = typeof window !== "undefined" && window.innerWidth < 768;
@@ -395,11 +438,15 @@ export default function Scene() {
   return (
     <div className="scene" aria-hidden>
       <Canvas
-        dpr={[1, lowPower ? 1.25 : 1.6]}
+        dpr={lowPower ? Math.min(dpr, 1.25) : dpr}
+        eventSource={document.body}
+        eventPrefix="client"
         gl={{ antialias: !fx, powerPreference: "high-performance" }}
         camera={{ position: [0, 0, 7.5], fov: 38 }}
         frameloop={reduced ? "demand" : "always"}
       >
+        {/* drop resolution on slow GPUs, raise it again when frames recover */}
+        <PerformanceMonitor onIncline={() => setDpr(1.6)} onDecline={() => setDpr(1)} flipflops={3} onFallback={() => setDpr(1)} />
         <color attach="background" args={[BG]} />
         <fog attach="fog" args={[BG, 9, 22]} />
         <ambientLight intensity={0.25} />
@@ -418,17 +465,16 @@ export default function Scene() {
         <Particles count={lowPower ? 60 : 140} size={0.22} seed={77} spread={[18, 12, 8]} speed={-0.02} />
         {home && (
           <Suspense fallback={null}>
-            <WorkSpine />
+            <WorkSpine go={go} />
           </Suspense>
         )}
         {fx && (
           <EffectComposer multisampling={0}>
             <Bloom mipmapBlur intensity={0.85} luminanceThreshold={0.55} luminanceSmoothing={0.2} />
-            <ChromaticAberration blendFunction={BlendFunction.NORMAL} offset={new THREE.Vector2(0.0009, 0.0006)} radialModulation={false} modulationOffset={0} />
+            <ChromaticAberration blendFunction={BlendFunction.NORMAL} offset={CA_OFFSET} radialModulation={false} modulationOffset={0} />
             <Vignette eskil={false} offset={0.25} darkness={0.75} />
           </EffectComposer>
         )}
-        <Ready />
       </Canvas>
     </div>
   );

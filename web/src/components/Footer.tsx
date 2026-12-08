@@ -17,18 +17,13 @@ const links = [
 export default function Footer() {
   const pathname = usePathname();
   const ref = useGsap<HTMLElement>((el) => {
-    // footer content rises out from under the page; giant logo letters bounce up
-    gsap.from(el.querySelector(".footer-inner"), {
-      yPercent: -30,
-      ease: "none",
-      scrollTrigger: { trigger: el, start: "top bottom", end: "top 30%", scrub: true },
-    });
-    gsap.from(el.querySelector(".footer-logo"), {
-      yPercent: 60,
-      scale: 0.92,
-      ease: "back.out(1.4)",
+    // giant wordmark rises into place once (no scrubbed parallax: on the see-through dark theme it clipped and overlapped the page)
+    gsap.from(el.querySelector(".footer-logo img"), {
+      yPercent: 40,
+      opacity: 0,
+      ease: "power3.out",
       duration: 1.4,
-      scrollTrigger: { trigger: el.querySelector(".footer-logo"), start: "top 98%", once: true },
+      scrollTrigger: { trigger: el.querySelector(".footer-logo"), start: "top 95%", once: true },
     });
   });
 

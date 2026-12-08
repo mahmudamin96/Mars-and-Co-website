@@ -1,8 +1,8 @@
 // Tiny shared store so the 3D scene, the nav and the DOM overlays can talk to each other.
 export type Overlay = null | "work" | "contact";
-type State = { activeWork: number; ready: boolean; overlay: Overlay; prefill: string };
+type State = { activeWork: number; ready: boolean; overlay: Overlay; prefill: string; cursor: string };
 
-let state: State = { activeWork: 0, ready: false, overlay: null, prefill: "" };
+let state: State = { activeWork: 0, ready: false, overlay: null, prefill: "", cursor: "" };
 const subs = new Set<() => void>();
 
 export const sceneStore = {

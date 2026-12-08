@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { nav, site } from "@/lib/content";
 import { openOverlay } from "./three/sceneStore";
+import Scramble from "./Scramble";
 
 /** Generated ambient pad (no audio files): two detuned sines through a soft low-pass. Off by default. */
 function useAmbient() {
@@ -83,7 +84,7 @@ export default function Nav() {
               .filter((n) => n.href !== "/work")
               .map((n) => (
                 <Link key={n.href} href={n.href} className={`tech ${pathname.startsWith(n.href) ? "is-active" : ""}`}>
-                  {n.label}
+                  <Scramble text={n.label} />
                 </Link>
               ))}
           </nav>
@@ -106,7 +107,7 @@ export default function Nav() {
               openOverlay("work");
             }}
           >
-            <span data-text="Work">Work</span>
+            <Scramble text="Work" />
           </Link>
           <span className="nav-rule" aria-hidden />
           <Link
@@ -117,7 +118,7 @@ export default function Nav() {
               openOverlay("contact");
             }}
           >
-            <span data-text="Contact">Contact</span>
+            <Scramble text="Contact" />
           </Link>
         </div>
 

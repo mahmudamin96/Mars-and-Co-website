@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { sceneStore } from "./three/sceneStore";
 
 const labels: Record<string, string> = {
   "/": "Home",
@@ -27,9 +28,12 @@ export default function RouteTransition() {
       const t = window.setTimeout(() => setPhase("done"), 0);
       return () => window.clearTimeout(t);
     }
+    // count freely to 90, then hold until the 3D logo has actually loaded (or 6s pass)
     let n = 0;
+    const started = performance.now();
     const id = window.setInterval(() => {
-      n = Math.min(100, n + Math.ceil(Math.random() * 9));
+      const ready = sceneStore.get().ready || performance.now() - started > 6000;
+      n = Math.min(ready ? 100 : 90, n + Math.ceil(Math.random() * (ready ? 14 : 7)));
       setCount(n);
       if (n >= 100) {
         window.clearInterval(id);

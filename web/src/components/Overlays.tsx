@@ -29,20 +29,54 @@ export default function Overlays() {
     if (overlay) closeOverlay();
   }
 
+  const workRef = useRef<HTMLDivElement>(null);
+  const contactRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     lockScroll(!!overlay);
     if (!overlay) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeOverlay();
+    const panel = (overlay === "work" ? workRef : contactRef).current;
+    const opener = document.activeElement as HTMLElement | null;
+    // move focus into the panel once it has rendered
+    const t = window.setTimeout(() => panel?.querySelector<HTMLElement>(".ov-close")?.focus({ preventScroll: true }), 60);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return closeOverlay();
+      if (e.key !== "Tab" || !panel) return;
+      // keep Tab inside the open panel
+      const items = [...panel.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input, select, textarea")].filter((el) => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("keydown", onKey);
+      opener?.focus?.({ preventScroll: true });
+    };
   }, [overlay]);
 
   return (
     <>
-      <div className={`ov ${overlay === "work" ? "is-open" : ""}`} role="dialog" aria-modal="true" aria-label="Work" aria-hidden={overlay !== "work"}>
+      <div ref={workRef} className={`ov ${overlay === "work" ? "is-open" : ""}`} role="dialog" aria-modal="true" aria-label="Work" aria-hidden={overlay !== "work"} inert={overlay !== "work"}>
         {overlay === "work" && <WorkPanel />}
       </div>
-      <div className={`ov ov--contact ${overlay === "contact" ? "is-open" : ""}`} role="dialog" aria-modal="true" aria-label="Contact" aria-hidden={overlay !== "contact"}>
+      <div
+        ref={contactRef}
+        className={`ov ov--contact ${overlay === "contact" ? "is-open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Contact"
+        aria-hidden={overlay !== "contact"}
+        inert={overlay !== "contact"}
+      >
         {overlay === "contact" && <ContactPanel prefill={prefill} />}
       </div>
     </>
@@ -73,7 +107,7 @@ function WorkPanel() {
       <ul className="ov-list">
         {work.map((w, i) => (
           <li key={w.slug} style={{ animationDelay: `${0.05 * i + 0.15}s` }}>
-            <Link href={`/work/${w.slug}`} className="ov-row" onPointerEnter={(e) => {
+            <Link href={`/work/${w.slug}`} className="ov-row" data-cursor="Open" onPointerEnter={(e) => {
                 follow(e);
                 setHover(i);
               }} onPointerLeave={() => setHover(null)} onFocus={() => setHover(null)}>
